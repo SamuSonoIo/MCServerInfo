@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { trpc } from "@/utils/trpc";
+import { trpc } from "@/lib/trpc";
 
 export default function Home() {
   const { data, isLoading, error } = trpc.hello.useQuery({
