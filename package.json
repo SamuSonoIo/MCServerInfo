@@ -3,7 +3,8 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "next dev",
+    "dev": "concurrently \"bun run dev:client\" \"bun run dev:server\" --names \"CLIENT,SERVER\" --prefix-colors \"cyan.bold,magenta.bold\" --kill-others",
+    "dev:client": "next dev",
     "dev:server": "bun --watch src/server/index.ts",
     "build": "next build",
     "start": "next start",
@@ -35,6 +36,7 @@
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "concurrently": "^9.2.1",
     "eslint": "^9",
     "eslint-config-next": "16.0.0",
     "typescript": "^5"

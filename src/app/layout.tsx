@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
-import { TrpcProvider } from "@/components/TrpcProvider";
+import { TrpcProvider } from "@/lib/TrpcProvider";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",

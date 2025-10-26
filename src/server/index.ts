@@ -1,6 +1,5 @@
 import { Elysia } from "elysia";
 import { cors } from "@elysiajs/cors";
-import { trpc } from "@elysiajs/trpc";
 import { appRouter } from "./routers/_app";
 import { auth } from "@/lib/auth";
 import { fetchRequestHandler } from "@trpc/server/adapters/fetch";
