@@ -11,7 +11,7 @@ export function TrpcProvider({ children }: { children: React.ReactNode }) {
     trpc.createClient({
       links: [
         httpBatchLink({
-          url: "/api/trpc",
+          url: process.env.NEXT_PUBLIC_TRPC_URL || "http://localhost:3001/trpc",
         }),
       ],
     })
