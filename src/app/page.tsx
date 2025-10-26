@@ -2,11 +2,60 @@
 
 import Image from "next/image";
 import { trpc } from "@/lib/trpc";
+import { useSession, signIn, signOut, signUp } from "@/lib/auth-client";
+import { useState } from "react";
 
 export default function Home() {
+  const { data: session, isPending } = useSession();
   const { data, isLoading, error } = trpc.hello.useQuery({
     text: "client",
   });
+  
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [name, setName] = useState("");
+  const [isSigningIn, setIsSigningIn] = useState(false);
+  const [isSigningUp, setIsSigningUp] = useState(false);
+  const [showSignUp, setShowSignUp] = useState(false);
+
+  const handleSignIn = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setIsSigningIn(true);
+    try {
+      await signIn.email({
+        email,
+        password,
+      });
+    } catch (err) {
+      console.error("Errore login:", err);
+      alert("Errore login. Controlla email/password o registrati prima.");
+    } finally {
+      setIsSigningIn(false);
+    }
+  };
+
+  const handleSignUp = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setIsSigningUp(true);
+    try {
+      await signUp.email({
+        email,
+        password,
+        name,
+      });
+      alert("Registrazione completata! Ora puoi fare login.");
+      setShowSignUp(false);
+    } catch (err) {
+      console.error("Errore registrazione:", err);
+      alert("Errore registrazione. Riprova.");
+    } finally {
+      setIsSigningUp(false);
+    }
+  };
+
+  const handleSignOut = async () => {
+    await signOut();
+  };
   
   return (
     <div className="flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black">
@@ -30,6 +79,140 @@ export default function Home() {
               <p className="text-zinc-900 dark:text-zinc-100">
                 <strong>Risposta tRPC:</strong> {data.greeting}
               </p>
+            )}
+          </div>
+
+          <div className="w-full rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900 p-6">
+            <h2 className="text-xl font-semibold mb-4 text-zinc-900 dark:text-zinc-100">
+              🔐 Autenticazione BetterAuth
+            </h2>
+            
+            {isPending ? (
+              <p className="text-zinc-600 dark:text-zinc-400">Caricamento sessione...</p>
+            ) : session ? (
+              <div className="space-y-4">
+                <div className="rounded-lg bg-green-100 dark:bg-green-900/20 p-4">
+                  <p className="text-green-800 dark:text-green-300 font-medium mb-2">
+                    ✅ Sei loggato!
+                  </p>
+                  <p className="text-sm text-zinc-700 dark:text-zinc-300">
+                    <strong>Email:</strong> {session.user.email}
+                  </p>
+                  <p className="text-sm text-zinc-700 dark:text-zinc-300">
+                    <strong>ID:</strong> {session.user.id}
+                  </p>
+                </div>
+                <button
+                  onClick={handleSignOut}
+                  className="w-full px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg font-medium transition-colors"
+                >
+                  Sign Out
+                </button>
+              </div>
+            ) : (
+              <div className="space-y-4">
+                {!showSignUp ? (
+                  <form onSubmit={handleSignIn} className="space-y-4">
+                    <div>
+                      <label className="block text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-2">
+                        Email
+                      </label>
+                      <input
+                        type="email"
+                        value={email}
+                        onChange={(e) => setEmail(e.target.value)}
+                        placeholder="test@example.com"
+                        required
+                        className="w-full px-4 py-2 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-2">
+                        Password
+                      </label>
+                      <input
+                        type="password"
+                        value={password}
+                        onChange={(e) => setPassword(e.target.value)}
+                        placeholder="••••••••"
+                        required
+                        className="w-full px-4 py-2 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                      />
+                    </div>
+                    <button
+                      type="submit"
+                      disabled={isSigningIn}
+                      className="w-full px-4 py-2 bg-blue-600 hover:bg-blue-700 disabled:bg-blue-400 text-white rounded-lg font-medium transition-colors"
+                    >
+                      {isSigningIn ? "Signing in..." : "Sign In"}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setShowSignUp(true)}
+                      className="w-full text-sm text-blue-600 dark:text-blue-400 hover:underline"
+                    >
+                      Non hai un account? Registrati
+                    </button>
+                  </form>
+                ) : (
+                  <form onSubmit={handleSignUp} className="space-y-4">
+                    <div>
+                      <label className="block text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-2">
+                        Nome
+                      </label>
+                      <input
+                        type="text"
+                        value={name}
+                        onChange={(e) => setName(e.target.value)}
+                        placeholder="Mario Rossi"
+                        required
+                        className="w-full px-4 py-2 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-2">
+                        Email
+                      </label>
+                      <input
+                        type="email"
+                        value={email}
+                        onChange={(e) => setEmail(e.target.value)}
+                        placeholder="test@example.com"
+                        required
+                        className="w-full px-4 py-2 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-2">
+                        Password
+                      </label>
+                      <input
+                        type="password"
+                        value={password}
+                        onChange={(e) => setPassword(e.target.value)}
+                        placeholder="••••••••"
+                        required
+                        minLength={8}
+                        className="w-full px-4 py-2 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                      />
+                    </div>
+                    <button
+                      type="submit"
+                      disabled={isSigningUp}
+                      className="w-full px-4 py-2 bg-green-600 hover:bg-green-700 disabled:bg-green-400 text-white rounded-lg font-medium transition-colors"
+                    >
+                      {isSigningUp ? "Registering..." : "Sign Up"}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setShowSignUp(false)}
+                      className="w-full text-sm text-blue-600 dark:text-blue-400 hover:underline"
+                    >
+                      Hai già un account? Accedi
+                    </button>
+                  </form>
+                )}
+              </div>
             )}
           </div>
           <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
