@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { publicProcedure, router } from '@/server/trpc';
+import { protectedProcedure, publicProcedure, router } from '@/server/trpc';
 
 export const appRouter = router({
   hello: publicProcedure
@@ -11,6 +11,17 @@ export const appRouter = router({
     .query((opts) => {
       return {
         greeting: `hello ${opts.input.text}`,
+      };
+    }),
+  
+  testAuth: protectedProcedure
+    .input(z.object({
+      text: z.string(),
+    }))
+    .query(async ({ ctx, input }) => {
+      return {
+        greeting: `hello ${input.text}`,
+        user: ctx.session.user,
       };
     }),
 });

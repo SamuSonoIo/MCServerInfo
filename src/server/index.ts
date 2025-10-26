@@ -6,7 +6,10 @@ import { fetchRequestHandler } from "@trpc/server/adapters/fetch";
 import { createTRPCContext } from "./trpc";
 
 const app = new Elysia()
-  .use(cors())
+  .use(cors({
+    origin: process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000",
+    credentials: true,
+  }))
   .mount(auth.handler)
   .all('/trpc/*', async ({ request }) => {
     const res = await fetchRequestHandler({
